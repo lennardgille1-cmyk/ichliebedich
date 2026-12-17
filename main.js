@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { createWorld } from './world.js';
-import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js?v=20261217c';
+import { retargetMixamo, makeIdleClip, makeBillyBounceClip, fixRigHierarchy, UE_SOURCE } from './retarget.js?v=20261217d';
 import { Player } from './player.js?v=20261217b';
 import { GLTFSpecGlossPlugin } from './specGloss.js';
 import { Net } from './net.js';
@@ -58,11 +58,10 @@ async function init() {
   const gltf = await load(gltfLoader, './character.glb', 'character.glb');
   setProgress(0.4, 'Loading animations…');
   const fbx = new FBXLoader();
-  const [runFbx, jumpFbx, danceGltf, billyGltf] = await Promise.all([
+  const [runFbx, jumpFbx, danceGltf] = await Promise.all([
     load(fbx, './running.fbx', 'running.fbx'),
     load(fbx, './running_jump.fbx', 'running_jump.fbx'),
     load(new GLTFLoader(), './dance.glb', 'dance.glb'), // original dance emote
-    load(new GLTFLoader(), './billy_bounce.glb?v=20261217b', 'billy_bounce.glb'), // authentic Billy Bounce animation
   ]);
   setProgress(0.8, 'Preparing characters…');
   await new Promise((r) => setTimeout(r, 30));
@@ -101,22 +100,8 @@ async function init() {
   const idle = makeIdleClip(model);
   // Keep the original dance and add Billy Bounce as a second selectable emote.
   const dance = retargetMixamo({ targetRoot: model, sourceRoot: danceGltf.scene, clip: danceGltf.animations[0], name: 'dance', source: UE_SOURCE });
-  // Billy Bounce is exported on a custom Sketchfab skeleton. Map its bones to the
-  // character's Rigify bones and bake the source animation onto the player rig.
-  const BILLY_SOURCE = {
-    map: {
-      Hips: 'Root_01', Spine2: 'Torso_08', Head: 'Head_044',
-      LeftShoulder: 'Arm_L_001_017', LeftArm: 'Arm_L_09', LeftForeArm: 'Forearm_L_010', LeftHand: 'Hand_L_012',
-      RightShoulder: 'Arm_R_001_035', RightArm: 'Arm_R_026', RightForeArm: 'Forearm_R_027', RightHand: 'Hand_R_029',
-      LeftUpLeg: 'Thigh_L_02', LeftLeg: 'Leg_L_04', LeftFoot: 'Foot_L_03',
-      RightUpLeg: 'Thigh_R_05', RightLeg: 'Leg_R_06', RightFoot: 'Foot_R_07',
-    },
-    clean: (n) => n.replace(/_\d+$/, ''),
-  };
-  const billyBounce = retargetMixamo({
-    targetRoot: model, sourceRoot: billyGltf.scene, clip: billyGltf.animations[0],
-    name: 'billyBounce', source: BILLY_SOURCE, keepHipsY: false,
-  });
+  // Safe in-place Billy Bounce fallback; the uploaded GLB is not a clean bounce retarget for this rig.
+  const billyBounce = makeBillyBounceClip(model, { duration: 1.2, fps: 30 });
   const clips = { idle, run, jump, dance, billyBounce };
   const player = new Player({ root, model, clips, camera, dom: renderer.domElement });
   root.visible = false; // hidden until you press Play

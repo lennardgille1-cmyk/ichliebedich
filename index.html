@@ -89,6 +89,15 @@
     #menubtn { position: fixed; right: 12px; top: 28px; z-index: 4; display: none; border: 0; border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 600;
                color: #fff; background: rgba(15,22,32,.6); cursor: pointer; }
     body.playing:not(.spectating) #menubtn { display: block; }
+    #crosshair { position: fixed; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.95)); }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; border-radius: 2px; }
+    #crosshair::before { width: 2px; height: 7px; left: 11px; top: 0; box-shadow: 0 17px 0 #fff; }
+    #crosshair::after { width: 7px; height: 2px; left: 0; top: 11px; box-shadow: 17px 0 0 #fff; }
+    #crosshair i { position: absolute; left: 10px; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+    body:not(.playing) #crosshair { display: none; }
+    #billybtn { position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(164px + env(safe-area-inset-bottom)); z-index: 4; display: none; padding: 11px 18px; border: 2px solid rgba(255,255,255,.45); border-radius: 999px; background: rgba(55,135,220,.9); color: #fff; font-weight: 800; cursor: pointer; }
+    body.playing:not(.spectating) #billybtn { display: block; }
+    body.touch #billybtn { right: calc(142px + env(safe-area-inset-right)); bottom: calc(230px + env(safe-area-inset-bottom)); width: 72px; height: 72px; padding: 0; border-radius: 50%; font-size: 12px; }
     #flash { position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .35s; box-shadow: inset 0 0 120px 40px rgba(255,40,30,.75); }
     #flash.on { opacity: 1; transition: none; }
     #flash.zone { opacity: .5; transition: opacity .5s; }
@@ -153,9 +162,11 @@
   <div id="roundinfo"></div>
   <div id="banner"></div>
   <div id="flash"></div>
+  <div id="crosshair" aria-hidden="true"><i></i></div>
   <div id="hpwrap"><div id="hpbar"><i></i></div><div id="hptext"></div><div id="heal-prog"><i></i></div></div>
   <button id="healbtn" class="actbtn" type="button">HEAL <small>(H)</small></button>
   <button id="emotebtn" class="actbtn" type="button">EMOTES <small>(G)</small></button>
+  <button id="billybtn" type="button">BILLY</button>
   <div id="emote-wheel" hidden>
     <div class="wheel" role="dialog" aria-label="Emote wheel">
       <div class="wheel-title">CHOOSE EMOTE</div>
@@ -178,6 +189,6 @@
     <div><b>Mouse</b> look (click to capture, Esc to release)</div>
   </div>
   <div id="fps"></div>
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=20261217b"></script>
 </body>
 </html>

@@ -45,6 +45,8 @@
              background: rgba(15,22,32,.85); color: #fff; font-size: 14px; transition: transform .35s; pointer-events: none; }
     #toast.show { transform: translate(-50%, 0); }
     html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    /* Prevent mobile browsers from interpreting button taps as page zoom gestures. */
+    button { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #name { -webkit-user-select: text; user-select: text; }
     #touch { display: none; }
     body.touch.playing #touch { display: block; }

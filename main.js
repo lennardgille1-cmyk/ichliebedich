@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { createWorld } from './world.js';
-import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js?v=20261217b';
+import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js?v=20261217c';
 import { Player } from './player.js?v=20261217b';
 import { GLTFSpecGlossPlugin } from './specGloss.js';
 import { Net } from './net.js';

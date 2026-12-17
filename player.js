@@ -50,8 +50,10 @@ export class Player {
       run: this.mixer.clipAction(clips.run),
       jump: this.mixer.clipAction(clips.jump),
       dance: this.mixer.clipAction(clips.dance),
+      billyBounce: this.mixer.clipAction(clips.billyBounce),
     };
     this.dancing = false;
+    this.danceName = 'dance';
     this.actions.jump.setLoop(THREE.LoopOnce, 1);
     this.actions.jump.clampWhenFinished = true;
     // Jump physics are derived from the clip, so the body lands exactly when the animation does.
@@ -203,7 +205,7 @@ export class Player {
     // animation state
     if (this.grounded) {
       if (hSpeed > 0.8) { this.dancing = false; this._play('run', { timeScale: THREE.MathUtils.clamp(hSpeed / CONFIG.runNaturalSpeed, 0.5, 1.8) }); }
-      else if (this.dancing) this._play('dance');
+      else if (this.dancing) this._play(this.danceName);
       else this._play('idle');
     }
     this.mixer.update(dt);
@@ -230,7 +232,13 @@ export class Player {
   }
 
   /** toggle the dance emote (any movement cancels it) */
-  toggleDance(on = !this.dancing) { this.dancing = on && this.grounded; }
+  toggleDance(on = !this.dancing) { this.dancing = on && this.grounded; this.danceName = 'dance'; }
+
+  setEmote(name) {
+    if (!['dance', 'billyBounce'].includes(name) || !this.grounded) return;
+    this.danceName = name;
+    this.dancing = true;
+  }
 
   /** put the player at (x, z) facing the middle of the map, camera behind */
   spawn(x, z) {
@@ -246,6 +254,6 @@ export class Player {
 
   /** 0 idle / 1 run / 2 jump, as sent over the network */
   get netState() {
-    return this.state === 'jump' ? 2 : this.state === 'run' ? 1 : this.state === 'dance' ? 3 : 0;
+    return this.state === 'jump' ? 2 : this.state === 'run' ? 1 : this.state === 'dance' ? 3 : this.state === 'billyBounce' ? 4 : 0;
   }
 }

@@ -32,26 +32,93 @@ function makeGridTexture(renderer) {
 }
 
 function makeSky() {
+  const group = new THREE.Group();
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color('#4f8fe0') },
-      horizon: { value: new THREE.Color('#cfe3f5') },
+      top: { value: new THREE.Color('#030716') },
+      horizon: { value: new THREE.Color('#30204f') },
+      nebula: { value: new THREE.Color('#7543a5') },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 horizon; varying vec3 vDir;
-      void main(){ float h = clamp(vDir.y, 0.0, 1.0); gl_FragColor = vec4(mix(horizon, top, pow(h, 0.6)), 1.0); }`,
+    fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 nebula; varying vec3 vDir;
+      float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(.1,.2,.3)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+      void main(){
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y * .5 + .5, 0.0, 1.0);
+        vec3 col = mix(horizon, top, smoothstep(.05,.95,h));
+        float cloud = sin(d.x*7.0 + sin(d.z*5.0))*sin(d.y*8.0 + d.z*3.0);
+        col += nebula * smoothstep(.25,.95,cloud) * .22;
+        vec3 cell = floor(d * 520.0);
+        float star = step(.9978, hash(cell));
+        float bright = step(.99965, hash(cell + 17.0));
+        col += vec3(.72,.82,1.0) * star * (.45 + hash(cell+4.0)*.8);
+        col += vec3(1.0,.82,.62) * bright * 2.2;
+        gl_FragColor = vec4(col, 1.0);
+      }`,
   });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), mat);
-  mesh.renderOrder = -1;
-  return mesh;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), mat);
+  sky.renderOrder = -10;
+  group.add(sky);
+
+  // Procedural Saturn surface texture: warm, layered atmospheric bands.
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#9c7658'); grad.addColorStop(.22, '#e0bd8e');
+  grad.addColorStop(.43, '#b78c68'); grad.addColorStop(.58, '#f0d2a0');
+  grad.addColorStop(.76, '#a97d5c'); grad.addColorStop(1, '#d6b38b');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+  for (let y=0; y<512; y+=7) {
+    const wave = Math.sin(y*.055)*5 + Math.sin(y*.017)*8;
+    ctx.fillStyle = y%28<7 ? 'rgba(92,59,45,.20)' : 'rgba(255,235,195,.13)';
+    ctx.fillRect(0, y+wave, 1024, 3 + (y%4));
+  }
+  const planetTex = new THREE.CanvasTexture(canvas);
+  planetTex.colorSpace = THREE.SRGBColorSpace;
+  const saturn = new THREE.Group();
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(76, 64, 48),
+    new THREE.MeshStandardMaterial({ map: planetTex, roughness: 1, metalness: 0 }),
+  );
+  saturn.add(planet);
+
+  // Broad, layered rings with subtle gaps and translucent icy bands.
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: '#d9c2a0', side: THREE.DoubleSide, transparent: true,
+    opacity: .78, roughness: 1, metalness: 0, depthWrite: false,
+  });
+  const rings = new THREE.Mesh(new THREE.RingGeometry(98, 178, 160, 4), ringMat);
+  rings.rotation.x = -Math.PI / 2;
+  saturn.add(rings);
+  const innerRing = new THREE.Mesh(
+    new THREE.RingGeometry(84, 96, 160),
+    new THREE.MeshStandardMaterial({ color: '#8c6b56', side: THREE.DoubleSide, transparent: true, opacity: .68, depthWrite: false }),
+  );
+  innerRing.rotation.x = -Math.PI / 2;
+  saturn.add(innerRing);
+  saturn.position.set(245, 175, 650);
+  saturn.rotation.set(.35, -.28, .12);
+  saturn.scale.setScalar(1.0);
+  saturn.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.renderOrder = -5; } });
+  group.add(saturn);
+
+  // A small distant moon adds scale without distracting from Saturn.
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(13, 24, 16),
+    new THREE.MeshStandardMaterial({ color: '#9da7b7', roughness: 1 }),
+  );
+  moon.position.set(-390, 95, 560);
+  group.add(moon);
+  return group;
 }
 
 export function createWorld(renderer, scene) {
-  scene.background = new THREE.Color('#cfe3f5');
-  scene.fog = new THREE.Fog('#cfe3f5', 80, 450);
+  scene.background = new THREE.Color('#030716');
+  scene.fog = new THREE.Fog('#17152b', 110, 520);
 
   const sky = makeSky();
   scene.add(sky);

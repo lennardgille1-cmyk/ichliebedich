@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { createWorld } from './world.js';
-import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js';
+import { retargetMixamo, makeIdleClip, makeBillyBounceClip, fixRigHierarchy, UE_SOURCE } from './retarget.js';
 import { Player } from './player.js';
 import { GLTFSpecGlossPlugin } from './specGloss.js';
 import { Net } from './net.js';
@@ -58,10 +58,9 @@ async function init() {
   const gltf = await load(gltfLoader, './character.glb', 'character.glb');
   setProgress(0.4, 'Loading animations…');
   const fbx = new FBXLoader();
-  const [runFbx, jumpFbx, danceGltf] = await Promise.all([
+  const [runFbx, jumpFbx] = await Promise.all([
     load(fbx, './running.fbx', 'running.fbx'),
     load(fbx, './running_jump.fbx', 'running_jump.fbx'),
-    load(new GLTFLoader(), './dance.glb', 'dance.glb'), // only used for its animation
   ]);
   setProgress(0.8, 'Preparing characters…');
   await new Promise((r) => setTimeout(r, 30));
@@ -98,8 +97,8 @@ async function init() {
   const run = retargetMixamo({ targetRoot: model, sourceRoot: runFbx, clip: runFbx.animations[0], name: 'run' });
   const jump = retargetMixamo({ targetRoot: model, sourceRoot: jumpFbx, clip: jumpFbx.animations[0], name: 'jump', removeJumpLift: true });
   const idle = makeIdleClip(model);
-  // the dance emote comes from another rig (Unreal-style skeleton); only its animation is used
-  const dance = retargetMixamo({ targetRoot: model, sourceRoot: danceGltf.scene, clip: danceGltf.animations[0], name: 'dance', source: UE_SOURCE });
+  // Procedural Billy Bounce emote, generated directly for this character rig.
+  const dance = makeBillyBounceClip(model);
   const clips = { idle, run, jump, dance };
   const player = new Player({ root, model, clips, camera, dom: renderer.domElement });
   root.visible = false; // hidden until you press Play

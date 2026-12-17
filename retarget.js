@@ -62,7 +62,8 @@ export const BONE_MAP = (() => {
 
 // Which bone each bone points towards; used to align the two rigs' rest directions.
 const CHILD = {
-  Hips: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head',
+  // The Billy Bounce rig has only pelvis -> torso -> head (no separate spine/neck joints).
+  Hips: 'Spine2', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Head', Neck: 'Head',
   LeftShoulder: 'LeftArm', LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', LeftHand: 'LeftHandMiddle1',
   RightShoulder: 'RightArm', RightArm: 'RightForeArm', RightForeArm: 'RightHand', RightHand: 'RightHandMiddle1',
   LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', LeftFoot: 'LeftToeBase',
@@ -269,7 +270,10 @@ export function retargetMixamo({ targetRoot, sourceRoot, clip, name, fps = 30, k
     frameFn: (f, t, pr, delta) => {
       worldQuat(pr.source, srcQ);
       inv.copy(srcRestQ.get(pr.source)).invert();
-      delta.copy(srcQ).multiply(inv).multiply(restFix.get(pr.target));
+      const align = restFix.get(pr.target);
+      // Convert the source world-space rotation delta into the target rig's rest-pose basis.
+      // Conjugating by the rest-direction alignment prevents the severe limb twisting seen before.
+      delta.copy(align).invert().multiply(srcQ).multiply(inv).multiply(align);
     },
     hipsFn: !keepHipsY ? null : (f) => {
       const dy = rawDy();

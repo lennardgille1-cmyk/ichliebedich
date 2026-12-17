@@ -2,7 +2,7 @@
 
 export const WORLD_HALF = 1000; // baseplate is 2000 x 2000 metres
 
-export const STATE = { IDLE: 0, RUN: 1, JUMP: 2, DANCE: 3 };
+export const STATE = { IDLE: 0, RUN: 1, JUMP: 2, DANCE: 3, BILLY_BOUNCE: 4 };
 
 export const NET = {
   stateHz: 15,        // how often a client sends its position
@@ -191,7 +191,7 @@ export class Game {
     const p = this.players.get(id);
     if (!p || this.t < p.ignoreUntil) return;
     p.x = x; p.y = y; p.z = z; p.r = r;
-    p.s = s === STATE.RUN || s === STATE.JUMP || s === STATE.DANCE ? s : STATE.IDLE;
+    p.s = s === STATE.RUN || s === STATE.JUMP || s === STATE.DANCE || s === STATE.BILLY_BOUNCE ? s : STATE.IDLE;
     p.hasPos = true;
   }
 

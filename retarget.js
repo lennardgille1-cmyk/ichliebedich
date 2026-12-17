@@ -355,3 +355,64 @@ export function makeIdleClip(targetRoot, { duration = 3, fps = 30 } = {}) {
     hipsFn: (f, t) => Math.sin(t * w) * 0.004,
   });
 }
+
+
+/**
+ * Original bouncy "Billy Bounce" style emote, baked onto the character's own rig.
+ * A quick alternating knee bounce with loose arm swings and a small torso groove.
+ */
+export function makeBillyBounceClip(targetRoot, { duration = 1.2, fps = 30 } = {}) {
+  const DRIVEN = new Set([
+    'Hips', 'Spine2', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm',
+    'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg',
+  ]);
+  const pairs = buildPairs(targetRoot, null).filter((p) => DRIVEN.has(p.key));
+  const X = new THREE.Vector3(1, 0, 0);
+  const Y = new THREE.Vector3(0, 1, 0);
+  const Z = new THREE.Vector3(0, 0, 1);
+  const w = (2 * Math.PI) / duration;
+  const q = (axis, angle, out) => out.setFromAxisAngle(axis, angle);
+
+  return bake({
+    targetRoot, pairs, name: 'billyBounce', duration, fps,
+    frameFn: (f, t, pr, delta) => {
+      const beat = w * t;
+      const side = Math.sin(beat);
+      const bounce = Math.abs(Math.sin(beat * 2));
+      delta.identity();
+      switch (pr.key) {
+        case 'Hips':
+          q(Y, side * 0.10, delta);
+          break;
+        case 'Spine2':
+          q(X, Math.sin(beat * 2) * 0.055, delta);
+          break;
+        case 'LeftArm':
+          q(Z, -0.28 + Math.sin(beat + 0.5) * 0.34, delta);
+          break;
+        case 'RightArm':
+          q(Z, 0.28 - Math.sin(beat + 0.5) * 0.34, delta);
+          break;
+        case 'LeftForeArm':
+          q(X, -0.28 - bounce * 0.22, delta);
+          break;
+        case 'RightForeArm':
+          q(X, -0.28 - bounce * 0.22, delta);
+          break;
+        case 'LeftUpLeg':
+          q(X, 0.12 + Math.max(0, side) * 0.32, delta);
+          break;
+        case 'RightUpLeg':
+          q(X, 0.12 + Math.max(0, -side) * 0.32, delta);
+          break;
+        case 'LeftLeg':
+          q(X, -Math.max(0, side) * 0.38, delta);
+          break;
+        case 'RightLeg':
+          q(X, -Math.max(0, -side) * 0.38, delta);
+          break;
+      }
+    },
+    hipsFn: (f, t) => Math.abs(Math.sin(w * t * 2)) * 0.045,
+  });
+}

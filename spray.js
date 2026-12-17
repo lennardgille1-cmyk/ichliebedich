@@ -6,7 +6,7 @@ export class SprayFX {
   constructor(scene, max = 480) {
     this.max = max;
     const geo = new THREE.IcosahedronGeometry(0.075, 0);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x5ab8ff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false });
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;

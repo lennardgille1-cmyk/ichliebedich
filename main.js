@@ -111,7 +111,7 @@ async function init() {
       LeftUpLeg: 'Thigh_L_02', LeftLeg: 'Leg_L_04', LeftFoot: 'Foot_L_03',
       RightUpLeg: 'Thigh_R_05', RightLeg: 'Leg_R_06', RightFoot: 'Foot_R_07',
     },
-    clean: (n) => n.replace(/[.\\[\\]:/]/g, '').replace(/_\\d+$/, ''),
+    clean: (n) => n.replace(/_\d+$/, ''),
   };
   const billyBounce = retargetMixamo({
     targetRoot: model, sourceRoot: billyGltf.scene, clip: billyGltf.animations[0],

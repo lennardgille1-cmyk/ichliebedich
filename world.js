@@ -82,21 +82,21 @@ function makeSky() {
   const saturn = new THREE.Group();
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(76, 64, 48),
-    new THREE.MeshStandardMaterial({ map: planetTex, roughness: 1, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ map: planetTex, roughness: 1, metalness: 0, fog: false }),
   );
   saturn.add(planet);
 
   // Broad, layered rings with subtle gaps and translucent icy bands.
   const ringMat = new THREE.MeshStandardMaterial({
     color: '#d9c2a0', side: THREE.DoubleSide, transparent: true,
-    opacity: .78, roughness: 1, metalness: 0, depthWrite: false,
+    opacity: .78, roughness: 1, metalness: 0, depthWrite: false, fog: false,
   });
   const rings = new THREE.Mesh(new THREE.RingGeometry(98, 178, 160, 4), ringMat);
   rings.rotation.x = -Math.PI / 2;
   saturn.add(rings);
   const innerRing = new THREE.Mesh(
     new THREE.RingGeometry(84, 96, 160),
-    new THREE.MeshStandardMaterial({ color: '#8c6b56', side: THREE.DoubleSide, transparent: true, opacity: .68, depthWrite: false }),
+    new THREE.MeshStandardMaterial({ color: '#8c6b56', side: THREE.DoubleSide, transparent: true, opacity: .68, depthWrite: false, fog: false }),
   );
   innerRing.rotation.x = -Math.PI / 2;
   saturn.add(innerRing);
@@ -109,7 +109,7 @@ function makeSky() {
   // A small distant moon adds scale without distracting from Saturn.
   const moon = new THREE.Mesh(
     new THREE.SphereGeometry(13, 24, 16),
-    new THREE.MeshStandardMaterial({ color: '#9da7b7', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: '#9da7b7', roughness: 1, fog: false }),
   );
   moon.position.set(-390, 95, 560);
   group.add(moon);

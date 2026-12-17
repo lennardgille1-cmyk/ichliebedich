@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { createWorld } from './world.js';
-import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js';
-import { Player } from './player.js';
+import { retargetMixamo, makeIdleClip, fixRigHierarchy, UE_SOURCE } from './retarget.js?v=20261217b';
+import { Player } from './player.js?v=20261217b';
 import { GLTFSpecGlossPlugin } from './specGloss.js';
 import { Net } from './net.js';
 import { RemotePlayer } from './actors.js';
 import { resolveServerUrl, isTouch } from './config.js';
 import { setupTouch } from './touch.js';
 import { cleanName, SPRAY, GAME } from './shared.js';
-import { SprayFX } from './spray.js';
+import { SprayFX } from './spray.js?v=20261217b';
 
 const $ = (id) => document.getElementById(id);
 const CHARACTER_HEIGHT = 1.8; // metres; the player GLB is scaled to this
@@ -62,7 +62,7 @@ async function init() {
     load(fbx, './running.fbx', 'running.fbx'),
     load(fbx, './running_jump.fbx', 'running_jump.fbx'),
     load(new GLTFLoader(), './dance.glb', 'dance.glb'), // original dance emote
-    load(new GLTFLoader(), './billy_bounce.glb', 'billy_bounce.glb'), // authentic Billy Bounce animation
+    load(new GLTFLoader(), './billy_bounce.glb?v=20261217b', 'billy_bounce.glb'), // authentic Billy Bounce animation
   ]);
   setProgress(0.8, 'Preparing characters…');
   await new Promise((r) => setTimeout(r, 30));
@@ -378,6 +378,7 @@ async function init() {
   }
   $('healbtn').addEventListener('pointerdown', (e) => { e.preventDefault(); tryHeal(); });
   $('emotebtn').addEventListener('pointerdown', (e) => { e.preventDefault(); openEmoteWheel(); });
+  $('billybtn').addEventListener('pointerdown', (e) => { e.preventDefault(); chooseEmote('billyBounce'); });
   $('emote-dance').addEventListener('click', () => chooseEmote('dance'));
   $('emote-billy').addEventListener('click', () => chooseEmote('billyBounce'));
   $('emote-close').addEventListener('click', () => openEmoteWheel(false));

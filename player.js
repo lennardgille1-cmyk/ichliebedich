@@ -236,6 +236,9 @@ export class Player {
 
   setEmote(name) {
     if (!['dance', 'billyBounce'].includes(name) || !this.grounded) return;
+    // Stop residual movement so the run state cannot cancel the selected emote next frame.
+    this.vel.x = 0;
+    this.vel.z = 0;
     this.danceName = name;
     this.dancing = true;
   }

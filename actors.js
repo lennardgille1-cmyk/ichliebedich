@@ -64,6 +64,7 @@ export class RemotePlayer extends Actor {
       run: this.mixer.clipAction(clips.run),
       jump: this.mixer.clipAction(clips.jump),
       dance: this.mixer.clipAction(clips.dance),
+      billyBounce: this.mixer.clipAction(clips.billyBounce),
     };
     this.actions.jump.setLoop(THREE.LoopOnce, 1);
     this.actions.jump.clampWhenFinished = true;
@@ -91,6 +92,8 @@ export class RemotePlayer extends Actor {
       this._play('jump', CONFIG.jumpTimeScale, 0.08, this.clips.jump.userData.takeoff || 0);
     } else if (this.s === STATE.DANCE) {
       this._play('dance');
+    } else if (this.s === STATE.BILLY_BOUNCE) {
+      this._play('billyBounce');
     } else if (this.s === STATE.RUN) {
       this._play('run', THREE.MathUtils.clamp(this.speed / CONFIG.runNaturalSpeed, 0.5, 1.8));
     } else {

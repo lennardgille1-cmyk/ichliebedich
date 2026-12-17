@@ -58,9 +58,10 @@ async function init() {
   const gltf = await load(gltfLoader, './character.glb', 'character.glb');
   setProgress(0.4, 'Loading animations…');
   const fbx = new FBXLoader();
-  const [runFbx, jumpFbx] = await Promise.all([
+  const [runFbx, jumpFbx, danceGltf] = await Promise.all([
     load(fbx, './running.fbx', 'running.fbx'),
     load(fbx, './running_jump.fbx', 'running_jump.fbx'),
+    load(new GLTFLoader(), './dance.glb', 'dance.glb'), // original dance emote
   ]);
   setProgress(0.8, 'Preparing characters…');
   await new Promise((r) => setTimeout(r, 30));
@@ -97,9 +98,10 @@ async function init() {
   const run = retargetMixamo({ targetRoot: model, sourceRoot: runFbx, clip: runFbx.animations[0], name: 'run' });
   const jump = retargetMixamo({ targetRoot: model, sourceRoot: jumpFbx, clip: jumpFbx.animations[0], name: 'jump', removeJumpLift: true });
   const idle = makeIdleClip(model);
-  // Procedural Billy Bounce emote, generated directly for this character rig.
-  const dance = makeBillyBounceClip(model);
-  const clips = { idle, run, jump, dance };
+  // Keep the original dance and add Billy Bounce as a second selectable emote.
+  const dance = retargetMixamo({ targetRoot: model, sourceRoot: danceGltf.scene, clip: danceGltf.animations[0], name: 'dance', source: UE_SOURCE });
+  const billyBounce = makeBillyBounceClip(model);
+  const clips = { idle, run, jump, dance, billyBounce };
   const player = new Player({ root, model, clips, camera, dom: renderer.domElement });
   root.visible = false; // hidden until you press Play
   if (isTouch) { setupTouch(player); $('keys').textContent = 'Left stick move · drag to look · pinch to zoom · JUMP + SPRAY'; }
@@ -346,17 +348,29 @@ async function init() {
     if (mode !== 'playing' || !me.alive || me.used || me.heal > 0 || me.hp >= GAME.maxHp || phase !== 'play') return;
     net.sendHeal();
   }
-  function tryDance() {
+  function openEmoteWheel(force) {
     if (mode !== 'playing' || !me.alive || transition) return;
-    player.toggleDance();
+    const wheel = $('emote-wheel');
+    const open = force ?? wheel.hidden;
+    wheel.hidden = !open;
+    $('emotebtn').setAttribute('aria-expanded', String(open));
+  }
+  function chooseEmote(name) {
+    if (mode !== 'playing' || !me.alive || transition) return;
+    player.setEmote(name);
+    openEmoteWheel(false);
   }
   $('healbtn').addEventListener('pointerdown', (e) => { e.preventDefault(); tryHeal(); });
-  $('dancebtn').addEventListener('pointerdown', (e) => { e.preventDefault(); tryDance(); });
+  $('emotebtn').addEventListener('pointerdown', (e) => { e.preventDefault(); openEmoteWheel(); });
+  $('emote-dance').addEventListener('click', () => chooseEmote('dance'));
+  $('emote-billy').addEventListener('click', () => chooseEmote('billyBounce'));
+  $('emote-close').addEventListener('click', () => openEmoteWheel(false));
   addEventListener('keydown', (e) => {
     if (e.repeat || e.target instanceof HTMLInputElement) return;
+    if (e.code === 'Escape' && !$('emote-wheel').hidden) { openEmoteWheel(false); return; }
     if (e.code === 'KeyF') trySpray();
     else if (e.code === 'KeyH') tryHeal();
-    else if (e.code === 'KeyG') tryDance();
+    else if (e.code === 'KeyG') openEmoteWheel();
   });
   renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 0 && document.pointerLockElement === renderer.domElement) trySpray(); });
 
@@ -368,6 +382,7 @@ async function init() {
     player.keys.clear();
     player.touchMove = null;
     player.touchJump = false;
+    $('emote-wheel').hidden = true;
     document.exitPointerLock?.();
     root.visible = false;
     document.body.classList.remove('playing', 'spectating');

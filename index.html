@@ -100,6 +100,16 @@
     #healbtn { right: calc(20px + env(safe-area-inset-right)); bottom: calc(68px + env(safe-area-inset-bottom)); background: rgba(220,70,180,.72); }
     #dancebtn { right: calc(20px + env(safe-area-inset-right)); bottom: calc(116px + env(safe-area-inset-bottom)); background: rgba(150,90,230,.72); }
     body.touch .actbtn small { display: none; }
+    #emotebtn { right: calc(20px + env(safe-area-inset-right)); bottom: calc(116px + env(safe-area-inset-bottom)); background: rgba(150,90,230,.78); }
+    body.touch #emotebtn { right: calc(142px + env(safe-area-inset-right)); bottom: calc(142px + env(safe-area-inset-bottom)); width: 72px; height: 72px; padding: 0; }
+    #emote-wheel { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(5,10,18,.38); backdrop-filter: blur(5px); }
+    #emote-wheel[hidden] { display: none; }
+    #emote-wheel .wheel { position: relative; width: min(300px, 82vw); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(15,22,32,.92); box-shadow: 0 16px 55px rgba(0,0,0,.4); }
+    #emote-wheel .wheel-title { position: absolute; top: 24%; left: 0; right: 0; text-align: center; color: #fff; font-weight: 800; letter-spacing: 2px; }
+    #emote-wheel .emote-choice { position: absolute; top: 44%; width: 42%; min-height: 66px; border: 1px solid rgba(255,255,255,.22); border-radius: 16px; color: #fff; font-weight: 750; background: rgba(110,80,190,.85); touch-action: manipulation; }
+    #emote-dance { left: 5%; }
+    #emote-billy { right: 5%; background: rgba(55,135,220,.9); }
+    #emote-close { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); border: 0; border-radius: 999px; padding: 9px 22px; color: #fff; background: rgba(255,255,255,.14); }
     body.touch #healbtn { right: calc(142px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); width: 72px; height: 72px; padding: 0; }
     body.touch #dancebtn { right: calc(142px + env(safe-area-inset-right)); bottom: calc(142px + env(safe-area-inset-bottom)); width: 72px; height: 72px; padding: 0; }
     body.spectating #touch, body.spectating #spraybtn { display: none !important; }
@@ -145,7 +155,15 @@
   <div id="flash"></div>
   <div id="hpwrap"><div id="hpbar"><i></i></div><div id="hptext"></div><div id="heal-prog"><i></i></div></div>
   <button id="healbtn" class="actbtn" type="button">HEAL <small>(H)</small></button>
-  <button id="dancebtn" class="actbtn" type="button">BILLY BOUNCE <small>(G)</small></button>
+  <button id="emotebtn" class="actbtn" type="button">EMOTES <small>(G)</small></button>
+  <div id="emote-wheel" hidden>
+    <div class="wheel" role="dialog" aria-label="Emote wheel">
+      <div class="wheel-title">CHOOSE EMOTE</div>
+      <button id="emote-dance" class="emote-choice" type="button">DANCE</button>
+      <button id="emote-billy" class="emote-choice" type="button">BILLY BOUNCE</button>
+      <button id="emote-close" type="button">CLOSE</button>
+    </div>
+  </div>
   <button id="menubtn" type="button">Menu</button>
   <div id="spec"><div class="title"></div><div class="row"></div></div>
   <div id="touch">
@@ -156,7 +174,7 @@
     <div><b>W A S D</b> move</div>
     <div><b>Space</b> jump</div>
     <div><b>F</b> spray (or click)</div>
-    <div><b>H</b> heal · <b>G</b> Billy Bounce</div>
+    <div><b>H</b> heal · <b>G</b> emote wheel</div>
     <div><b>Mouse</b> look (click to capture, Esc to release)</div>
   </div>
   <div id="fps"></div>

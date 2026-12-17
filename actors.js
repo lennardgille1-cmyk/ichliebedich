@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { STATE } from './shared.js';
-import { CONFIG } from './player.js';
+import { CONFIG } from './player.js?v=20261217b';
 
 const angleLerp = (a, b, k) => {
   let d = b - a;
